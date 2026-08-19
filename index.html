@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Nolan's Arcade</title>
+
+    <style>
+
+        body {
+            text-align: center;
+            background-color: #123524;
+            color: white;
+        }
+
+        .frog-button {
+            background-color: #123524;
+            border: none;
+            border-radius: 50%;
+            font-size: 50px;
+            cursor: pointer;
+        }
+
+        .frog-button:focus {
+            outline: none;
+        }
+
+        #kids-message {
+            display: none;
+        }
+
+        #game-canvas {
+            background-color: #009999;
+        }
+
+        #game-area {
+            display: none;
+            margin-top: 30px;
+            border: 2px solid black;
+            height: 300px;
+        }
+
+        #controls {
+            margin-top: 15px;
+        }
+
+        .control-button {
+            font-size: 28px;
+            width: 60px;
+            height: 60px;
+            margin: 4px;
+            border: none;
+            border-radius: 12px;
+            background-color: #7A713D;
+            color: white;
+            cursor: pointer;
+        }
+
+        .control-button:active {
+            transform: scale(0.92);
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <h1>Dot Frogger</h1>
+
+    <p id="welcome">Let's Get Hopping.</p>
+
+    <p id="kids-message">
+        Hi Dax, Max and My Love! I love you.
+    </p>
+
+
+    <div id="game-area">
+
+        <canvas
+            id="game-canvas"
+            width="600"
+            height="300">
+        </canvas>
+
+
+        <div id="controls">
+
+            <button
+                class="control-button"
+                onclick="movePlayer('up')">
+                ▲
+            </button>
+
+            <div>
+
+                <button
+                    class="control-button"
+                    onclick="movePlayer('left')">
+                    ◀
+                </button>
+
+                <button
+                    class="control-button"
+                    onclick="movePlayer('down')">
+                    ▼
+                </button>
+
+                <button
+                    class="control-button"
+                    onclick="movePlayer('right')">
+                    ▶
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+<button
+    id="start-button"
+    class="frog-button"
+    onclick="ribbit()">
+    🐸
+</button>
+
+
+<script>
+
+
+const canvas = document.getElementById("game-canvas");
+
+const ctx = canvas.getContext("2d");
+
+
+let playerX = 300;
+let playerY = 270;
+
+
+let obstacleX = 0;
+let obstacleY = 180;
+let obstacleLength = 100;
+let obstacleSpeed = 2;
+
+
+
+function drawPlayer() {
+
+    const gradient = ctx.createRadialGradient(
+        playerX,
+        playerY,
+        0,
+        playerX,
+        playerY,
+        8
+    );
+
+    gradient.addColorStop(0, "#00FF66");
+    gradient.addColorStop(0.55, "#FFD700");
+    gradient.addColorStop(1, "#7FFF00");
+
+    ctx.beginPath();
+
+    ctx.arc(
+        playerX,
+        playerY,
+        8,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = gradient;
+
+    ctx.fill();
+}
+
+
+
+function drawObstacle() {
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        obstacleX,
+        obstacleY
+    );
+
+    ctx.lineTo(
+        obstacleX + obstacleLength,
+        obstacleY
+    );
+
+    ctx.strokeStyle = "black";
+
+    ctx.lineWidth = 6;
+
+    ctx.stroke();
+}
+
+
+
+function drawGame() {
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    drawPlayer();
+
+    drawObstacle();
+}
+
+
+
+function movePlayer(direction) {
+
+    if (direction === "up") {
+        playerY -= 10;
+    }
+
+    if (direction === "down") {
+        playerY += 10;
+    }
+
+    if (direction === "left") {
+        playerX -= 10;
+    }
+
+    if (direction === "right") {
+        playerX += 10;
+    }
+
+
+    playerX = Math.max(
+        8,
+        Math.min(
+            canvas.width - 8,
+            playerX
+        )
+    );
+
+
+    playerY = Math.max(
+        8,
+        Math.min(
+            canvas.height - 8,
+            playerY
+        )
+    );
+
+
+    checkCollision();
+}
+
+
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "ArrowUp") {
+            movePlayer("up");
+        }
+
+        if (event.key === "ArrowDown") {
+            movePlayer("down");
+        }
+
+        if (event.key === "ArrowLeft") {
+            movePlayer("left");
+        }
+
+        if (event.key === "ArrowRight") {
+            movePlayer("right");
+        }
+
+    }
+);
+
+
+
+function checkCollision() {
+
+    const playerRadius = 8;
+
+    const obstacleHalfWidth = 3;
+
+
+    const playerLeft =
+        playerX - playerRadius;
+
+    const playerRight =
+        playerX + playerRadius;
+
+    const playerTop =
+        playerY - playerRadius;
+
+    const playerBottom =
+        playerY + playerRadius;
+
+
+    const obstacleLeft =
+        obstacleX;
+
+    const obstacleRight =
+        obstacleX + obstacleLength;
+
+    const obstacleTop =
+        obstacleY - obstacleHalfWidth;
+
+    const obstacleBottom =
+        obstacleY + obstacleHalfWidth;
+
+
+    const collision =
+
+        playerRight >= obstacleLeft &&
+
+        playerLeft <= obstacleRight &&
+
+        playerBottom >= obstacleTop &&
+
+        playerTop <= obstacleBottom;
+
+
+    if (collision) {
+
+        playerX = 300;
+
+        playerY = 270;
+    }
+}
+
+
+
+function updateGame() {
+
+    obstacleX += obstacleSpeed;
+
+
+    if (obstacleX > canvas.width) {
+
+        obstacleX = -obstacleLength;
+    }
+
+
+    checkCollision();
+
+
+    drawGame();
+
+
+    requestAnimationFrame(updateGame);
+}
+
+
+
+updateGame();
+
+
+
+function ribbit() {
+
+    const sound =
+        new Audio("ribbit.mp3");
+
+
+    sound.play();
+
+
+    document
+        .getElementById("welcome")
+        .style.display = "none";
+
+
+    document
+        .getElementById("kids-message")
+        .style.display = "block";
+
+
+    document
+        .getElementById("game-area")
+        .style.display = "block";
+
+document
+    .getElementById("start-button")
+    .style.display = "none";
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
